@@ -24,9 +24,15 @@ Ubuntu 22.04 已实机验证；24.04 尚需更多实机验证。Firefox 使用 M
 
 ## 安装管理脚本
 
-这是私有仓库。选择以下一种方式，GitHub 令牌只用于下载，不保存进安装目录。
+仓库公开，无需 GitHub 账号、令牌或 SSH 密钥。在 VPS 上执行：
 
-### 已有 GitHub CLI 的环境
+```bash
+bash -c 'set -e; f=$(mktemp); trap "rm -f \"$f\"" EXIT; curl -fsSL https://raw.githubusercontent.com/Lusyne/remote-browser-oneclick/main/install.sh -o "$f"; sudo bash "$f"; sudo remote-browser'
+```
+
+这条命令下载安装管理脚本并打开中文菜单。首次选择 **1. 安装 / 重新配置**，按提示填写现有 HTTPS 域名和 Nginx 站点文件路径；安装完成后选择 **2. 启动浏览器**。脚本不会自动创建域名或签发证书。
+
+### 本地安装（可选）
 
 ```bash
 gh repo clone Lusyne/remote-browser-oneclick
@@ -37,26 +43,9 @@ sudo bash install.sh --local
 也可以在自己电脑克隆后，把目录上传到 VPS，再执行 `sudo bash install.sh --local`。
 安装器仅复制代码白名单，不复制 `.git`、凭据、浏览器资料或本地环境文件。
 
-### 私有仓库直接下载
+如需固定版本，可先下载对应提交/标签的 `install.sh`，再设置 `RB_GITHUB_REF` 为同一提交/标签后执行。默认跟随 `main`；安装器验证 HTTPS 下载和归档路径，但不提供独立发布签名。
 
-使用仅授权本仓库 Contents 读取的 GitHub 令牌，在 Bash 中执行：
-
-```bash
-read -rsp 'GitHub token: ' GH_TOKEN; echo
-export GH_TOKEN
-bootstrap=$(mktemp)
-chmod 600 "$bootstrap"
-if printf 'Authorization: Bearer %s\n' "$GH_TOKEN" | curl -fsSL --header @- \
-  'https://api.github.com/repos/Lusyne/remote-browser-oneclick/contents/install.sh?ref=main' \
-  -H 'Accept: application/vnd.github.raw+json' -o "$bootstrap"; then
-  sudo --preserve-env=GH_TOKEN bash "$bootstrap"
-fi
-rm -f "$bootstrap"
-unset GH_TOKEN
-```
-
-不要使用 `set -x`。安装器也支持 `RB_GITHUB_TOKEN_FILE=/root/github-token.txt`，或已导出的 `GH_TOKEN` / `GITHUB_TOKEN`。
-可用 `RB_GITHUB_REF` 固定到某个标签或提交，而不是跟随 main。安装器验证 HTTPS 下载和归档路径，但不提供独立发布签名。
+私有 fork 仍可设置 `RB_GITHUB_REPO`，并通过 `RB_GITHUB_TOKEN_FILE` 或 `GH_TOKEN` / `GITHUB_TOKEN` 提供只读令牌；本仓库不需要这些配置。
 
 ## 部署浏览器
 
@@ -100,7 +89,7 @@ Firefox 的 Cookie、历史、登录资料保存在 `/home/remote-browser/firefo
 ## 升级与反代修复
 
 ```bash
-sudo RB_GITHUB_TOKEN_FILE=/root/github-token.txt remote-browser upgrade
+sudo remote-browser upgrade
 ```
 
 升级只更新 `/opt/remote-browser/sh` 的管理代码，旧代码另存于同级 `backup-*`；不会自动重启桌面、修改 profile 或重设密码。需要应用新的服务模板时再执行 `install`。
