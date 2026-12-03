@@ -1,0 +1,15 @@
+[Unit]
+Description=Local-only noVNC gateway
+After=remote-browser.service
+PartOf=remote-browser.service
+
+[Service]
+User=remote-browser
+Group=remote-browser
+ExecStart=/usr/bin/websockify --web=/usr/share/novnc 127.0.0.1:6080 127.0.0.1:5900
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=100M
+Restart=no

@@ -1,0 +1,25 @@
+[Unit]
+Description=On-demand headless Firefox desktop
+After=network.target
+Wants=remote-browser-web.service
+
+[Service]
+Type=simple
+User=remote-browser
+Group=remote-browser
+RuntimeDirectory=remote-browser
+RuntimeDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=/run/remote-browser
+Environment=WLR_BACKENDS=headless
+Environment=WLR_LIBINPUT_NO_DEVICES=1
+Environment=WLR_RENDERER=pixman
+Environment=MOZ_ENABLE_WAYLAND=1
+Environment=XDG_SESSION_TYPE=wayland
+ExecStart=/usr/bin/dbus-run-session /usr/bin/sway --config /home/remote-browser/.config/sway/config
+KillMode=control-group
+TimeoutStopSec=20
+MemoryHigh=500M
+MemoryMax=600M
+CPUQuota=100%
+TasksMax=256
+Restart=no
