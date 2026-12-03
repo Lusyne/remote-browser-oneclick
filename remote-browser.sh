@@ -23,7 +23,9 @@ url() { printf 'https://%s/browser/vnc.html?autoconnect=true&resize=scale&path=b
 check_platform() {
   # shellcheck source=/dev/null
   . /etc/os-release
-  [ "$ID" = ubuntu ] && [[ "$VERSION_ID" = 22.04 || "$VERSION_ID" = 24.04 ]] || die '首版支持 Ubuntu 22.04 / 24.04'
+  if [ "$ID" != ubuntu ] || [[ "$VERSION_ID" != 22.04 && "$VERSION_ID" != 24.04 ]]; then
+    die '首版支持 Ubuntu 22.04 / 24.04'
+  fi
   command -v systemctl >/dev/null || die '需要 systemd'
   command -v nginx >/dev/null || die '请先配置 Nginx、域名和有效 HTTPS 证书'
   nginx -t || die '现有 Nginx 配置不通过，未安装'
@@ -52,7 +54,9 @@ configure() {
   NGINX_SITE="$(readlink -f -- "$NGINX_SITE")"
   install -d -m 700 "$STATE_DIR"
   if [ -f "$CONFIG_FILE" ]; then
-    [ "$old_domain" = "$DOMAIN" ] && [ "$old_site" = "$NGINX_SITE" ] || die '已有部署不支持直接迁移站点；请先 uninstall（保留数据），再重新安装'
+    if [ "$old_domain" != "$DOMAIN" ] || [ "$old_site" != "$NGINX_SITE" ]; then
+      die '已有部署不支持直接迁移站点；请先 uninstall（保留数据），再重新安装'
+    fi
   fi
   # Validate without changing the site before installing packages.
   python3 - "$SCRIPT_DIR" "$NGINX_SITE" "$DOMAIN" <<'PY'
@@ -133,7 +137,7 @@ rollback_nginx() {
       if [ -f "$backup/$i" ]; then cp -p "$backup/$i" "$file"; else rm -f "$file"; fi
       i=$((i + 1))
     done
-    nginx -t && systemctl reload nginx || true
+    if nginx -t; then systemctl reload nginx || true; fi
     printf 'Nginx 修改失败，已恢复原配置；备份：%s\n' "$backup" >&2
   fi
 }
