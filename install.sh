@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 077
 
-REPO="${RB_GITHUB_REPO:-wzh195879702/remote-browser-oneclick}"
+REPO="${RB_GITHUB_REPO:-Lusyne/remote-browser-oneclick}"
 REF="${RB_GITHUB_REF:-main}"
 TARGET=/opt/remote-browser/sh
 

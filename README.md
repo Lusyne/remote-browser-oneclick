@@ -29,7 +29,7 @@ Ubuntu 22.04 已实机验证；24.04 尚需更多实机验证。Firefox 使用 M
 ### 已有 GitHub CLI 的环境
 
 ```bash
-gh repo clone wzh195879702/remote-browser-oneclick
+gh repo clone Lusyne/remote-browser-oneclick
 cd remote-browser-oneclick
 sudo bash install.sh --local
 ```
@@ -47,7 +47,7 @@ export GH_TOKEN
 bootstrap=$(mktemp)
 chmod 600 "$bootstrap"
 if printf 'Authorization: Bearer %s\n' "$GH_TOKEN" | curl -fsSL --header @- \
-  'https://api.github.com/repos/wzh195879702/remote-browser-oneclick/contents/install.sh?ref=main' \
+  'https://api.github.com/repos/Lusyne/remote-browser-oneclick/contents/install.sh?ref=main' \
   -H 'Accept: application/vnd.github.raw+json' -o "$bootstrap"; then
   sudo --preserve-env=GH_TOKEN bash "$bootstrap"
 fi
